@@ -1,211 +1,157 @@
-# ✈️ Enterprise Airline Ticket Reservation System (SRM Global Airways)
+# ✈️ Airline Ticket Booking Application — Enterprise Java System
 
 ![Java Version](https://img.shields.io/badge/Java-17%2B-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-Clean%20OOP%20%7C%20GoF%20Patterns-007396?style=for-the-badge)
 ![Data Structures](https://img.shields.io/badge/DSA-Graph%20%7C%20LRU%20%7C%20PriorityQueue-0052CC?style=for-the-badge)
-![Workflow](https://img.shields.io/badge/Git-Feature--Branch%20Workflow-F05032?style=for-the-badge&logo=git&logoColor=white)
+![Git Workflow](https://img.shields.io/badge/Git-Feature--Branch%20Workflow-F05032?style=for-the-badge&logo=git&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-A production-ready, enterprise-grade **Airline Ticket Reservation System** implemented in pure **Java 17+**. This project models end-to-end civil aviation operations—from multi-tier user role hierarchies and interactive ASCII seat mapping to algorithmic surge pricing, Air Traffic Control (ATC) telemetry validation, and sub-millisecond network route indexing.
+A robust, enterprise-grade **Airline Ticket Booking Application** engineered in Java 17+. This system orchestrates core civil aviation workflows including role-based user authentication, interactive cabin seat mapping, automated fare calculations, reactive notification systems, Air Traffic Control (ATC) API integrations, and highly-optimized route indexing.
 
-The system is architected around **SOLID design principles**, incorporates **Gang of Four (GoF) Design Patterns**, implements custom **Data Structures & Algorithms (DSA)** for high-performance computing, and takes full advantage of modern Java language features such as **Records, Text Blocks, Pattern Matching, and the Stream API**.
-
----
-
-## 🏗️ Architectural & Technical Highlights
-
-| Pattern / Technology | Module(s) | Implementation Details |
-| :--- | :--- | :--- |
-| **State Pattern** | UC04 | Strictly governs booking transitions through `INITIATED` → `PASSENGER_DETAILS` → `SEAT_SELECTED` → `PAYMENT_PENDING` → `CONFIRMED`/`CANCELLED`. |
-| **Strategy Pattern** | UC05, UC12, UC13 | Hot-swaps payment gateways (UPI, Card, EMI), notification channels (Email, SMS, WhatsApp), and report exporters (PDF, CSV). |
-| **Observer Pattern** | UC12 | Subscribes passengers to live flight events and automatically broadcasts real-time delay and boarding alerts to all subscribers. |
-| **Rule Engine Pattern** | UC16 | Decouples complex pricing logic into a sequential pipeline (Advance Discounts → Festive Surge → Excess Baggage → Tiered GST). |
-| **Adapter Pattern** | UC18 | Translates internal domain calls into external REST JSON payloads with exponential backoff retries and ATC telemetry checks. |
-| **Singleton Patterns** | UC11 | Implements Double-Checked Locking (DB Pool), Bill Pugh Static Inner Class (System Config), and Enum Singleton (Memory Cache). |
-| **PriorityQueue (DSA)** | UC10 | Sorts booking requests by `EXPRESS` vs. `REGULAR` tiers with a FIFO timestamp tie-breaker and an aging algorithm to prevent starvation. |
-| **Graph Adjacency List (DSA)** | UC15 | Models airport hubs as `Map<String, List<Flight>>` to discover 1-stop connecting routes in near-linear time **O(K)** without database scans. |
-| **LRU Cache + TTL (DSA)** | UC15 | Wraps `LinkedHashMap` and `ConcurrentHashMap` with access-order eviction and Time-To-Live expiration for sub-millisecond lookups. |
-| **Java Stream API** | UC02, UC13 | Performs multi-criteria filtering and aggregations using `Collectors.groupingBy`, `minBy`, `summingInt`, and `averagingDouble`. |
+Built adhering strictly to **SOLID design principles** and standard **Gang of Four (GoF) design patterns**. It features custom data structures and algorithms (DSA) optimized for high throughput, utilizing modern Java capabilities such as Records, Text Blocks, Pattern Matching, and the Streams API.
 
 ---
 
-## 📦 Complete Module Breakdown (18 Use Cases)
+## 🏗️ Architecture & Design Patterns
 
-### 1. User Management (UC01)
-* **Registration & Auth:** SHA-256 password encryption, OTP simulation for email/mobile verification, session token management, and "Remember Me" functionality.
-* **Profile Management:** Stores passport documents, emergency contacts, travel preferences (meal/seat), and linked companion profiles.
-* **Polymorphic RBAC:** Abstract `User` hierarchy extended by `Passenger`, `Admin`, and `AirlineStaff`, overriding feature-level access permissions.
-
-### 2. Flight Search & Discovery (UC02)
-* **Search & Filter:** Searches by route and date, filtering by stops, price, airline, and departure time slots.
-* **Stream Aggregations:** Groups flights by airline, price range (`BUDGET`, `MODERATE`, `PREMIUM`), and time slot (`MORNING`, `AFTERNOON`, `EVENING`, `NIGHT`), calculating average fares and identifying cheapest routes via `minBy`.
-
-### 3. Seat Selection (UC03)
-* **ASCII Interactive Map:** Renders live terminal seat maps with ANSI color coding (Green: Available, Red: Booked, Yellow: Locked, Gray: Blocked).
-* **Safety Restrictions:** Enforces age ($18+$) and physical eligibility validation before allowing Emergency Exit row selection.
-* **Group Auto-Assign:** Algorithmically scans rows to assign adjacent consecutive seats for family and group bookings.
-
-### 4. Booking Management (UC04)
-* **State Lifecycle:** Prevents illegal operations (e.g., paying before selecting seats) via clean state transitions.
-* **PNR Generation:** Generates unique 6-character PNR references and temporary 15-minute payment seat locks.
-* **History & Export:** Displays passenger booking histories and simulates generating downloadable PDF E-Tickets.
-
-### 5. Payment Processing (UC05)
-* **Indian Payment Strategies:** Implements UPI (Google Pay, PhonePe, Paytm, BHIM with regex validation), PCI-DSS masked Credit/Debit Cards, and EMI tenure conversions.
-* **Security & Idempotency:** Prevents duplicate transaction submissions and calculates promotional discount codes.
-* **Refund Engine:** Automatically calculates refund deductions based on cancellation policy rules.
-
-### 6. Booking Modification (UC06)
-* **Flight & Seat Changes:** Computes fare differences and seat tier upgrade surcharges, releasing old seat allocations back to inventory.
-* **Anti-Fraud Name Corrections:** Allows typo corrections only when verified against originally registered ID document numbers.
-
-### 7. Booking Cancellation (UC07)
-* **Policy Management:** Evaluates time-to-departure (`ChronoUnit.HOURS`) and ticket tier (`NON_REFUNDABLE`, `STANDARD`, `FLEXIBLE`) to apply tiered cancellation penalties.
-* **Partial Group Cancellations:** Allows cancelling individual passengers within a PNR, recalculating refunds, and re-issuing e-tickets for remaining travelers.
-
-### 8. Flight Management (UC08 - Admin/Staff)
-* **Dynamic Surge Pricing:** Automatically adjusts base fares using algorithmic demand multipliers when class occupancy exceeds $80\%$ or drops below $30\%$, while applying seasonal holiday surge multipliers.
-* **Operations & Delays:** Updates live operational statuses (`ON_TIME`, `DELAYED`, `CANCELLED`) and broadcasts notifications.
-
-### 9. Airport Management (UC09)
-* **Infrastructure Tracking:** Manages multi-terminal gate layouts, timezones, operational status toggles, and facility directories (VIP Lounges, Medical Centers, Duty-Free).
-* **Auto-Suggest Engine:** Matches user prefix strings against IATA codes, cities, and airport names during flight searches.
-
-### 10. Priority Booking Queue (UC10 - DSA)
-* **Express Processing:** Uses Java's `PriorityQueue` to process Express fee-paying passengers ahead of Regular requests.
-* **Starvation Protection:** Implements an aging algorithm that elevates Regular bookings to Express priority if queue waiting time exceeds threshold limits.
-
-### 11. Singleton Managers (UC11)
-* **DatabaseConnectionManager:** Double-checked locking thread-safe connection pool.
-* **SystemConfigurationManager:** Bill Pugh static inner class managing global GST rates and maintenance toggles.
-* **SystemCacheManager:** Joshua Bloch enum singleton managing concurrent in-memory caching.
-
-### 12. Notification System (UC12)
-* **Strategy & Observer:** Passengers subscribe to flight numbers; when staff publishes a delay or boarding event, the dispatcher routes personalized messages across preferred channels (Email, SMS, WhatsApp).
-
-### 13. Reporting & Analytics (UC13)
-* **Executive Analytics:** Compiles fleet-wide occupancy rates and gross/net financial revenue reports.
-* **Runtime Exporters:** Swappable strategies to output data as formatted ASCII PDF reports or raw CSV dumps.
-
-### 14. Online Check-In (UC14)
-* **Time-Window Enforcement:** Restricts web check-in strictly to between 48 hours and 1 hour before scheduled departure.
-* **Digital Boarding Pass:** Enforces dangerous goods safety declarations, assigns boarding zones, and generates cryptographic ASCII barcodes.
-
-### 15. Search Optimization (UC15 - DSA)
-* **Graph Route Indexer:** Models network flights as an adjacency list graph, discovering 1-stop connecting flights ($A \to B \to C$) in linear time $O(K)$.
-* **LRU & TTL Cache:** Custom cache that evicts least recently used search keys when at capacity and automatically purges stale data after Time-To-Live expiration.
-
-### 16. Business Rules & Fare Calculation (UC16)
-* **Sequential Rule Engine:** Decouples pricing into modular rules: Advance Reservation Discounts ($5\%–10\%$), Festival Surges ($15\%$), Excess Baggage Penalties (₹500/kg), and Indian Civil Aviation GST ($5\%–12\%$).
-
-### 17. Exception Handling (UC17)
-* **Domain Exception Hierarchy:** Custom runtime exceptions (`InvalidPNRException`, `SeatUnavailableException`, `PaymentFailedException`, `UnauthorizedRoleException`).
-* **Centralized Dispatcher:** Intercepts failures across service layers and converts them into structured, immutable `ErrorResponse` records with HTTP-style status codes and action hints.
-
-### 18. Third-Party Integrations & REST APIs (UC18)
-* **REST DTO Records:** Models JSON request/response payloads using Java Text Blocks.
-* **Gateway Adapters & Backoff:** Translates internal calls to external payment and SMS gateways, implementing automatic exponential backoff retries during HTTP `503 Service Unavailable` network drops.
-* **ATC Telemetry Validation:** Verifies external meteorological wind speed and airspace advisories before granting takeoff clearance.
+| Pattern | Module | Description |
+|:---|:---|:---|
+| **State Pattern** | Booking (UC04) | Controls booking lifecycle: `INITIATED` → `SEAT_SELECTED` → `PAYMENT_PENDING` → `CONFIRMED`/`CANCELLED` |
+| **Strategy Pattern** | Payment (UC05), Notification (UC12), Reports (UC13) | Interchangeable payment gateways (UPI, Card, EMI), notification channels, and report exporters |
+| **Observer Pattern** | Notification (UC12) | Passenger subscriptions for live flight events and real-time delay/boarding alerts |
+| **Rule Engine Pattern** | Business Rules (UC16) | Sequential pricing pipeline: Advance Discounts → Festive Surge → Excess Baggage → Tiered GST |
+| **Adapter Pattern** | Integration (UC18) | Bridges internal domain calls to external REST payloads with retry logic and ATC telemetry |
+| **Singleton Pattern** | System Managers (UC11) | Double-Checked Locking (DB Pool), Bill Pugh (Config), Enum Singleton (Cache) |
+| **PriorityQueue (DSA)** | Priority Booking (UC10) | EXPRESS/REGULAR tier sorting with FIFO tie-breaking and aging to prevent starvation |
+| **Graph Adjacency List (DSA)** | Search Optimization (UC15) | Airport hub graph enabling O(K) 1-stop connecting route discovery |
+| **LRU Cache + TTL (DSA)** | Search Optimization (UC15) | LinkedHashMap + ConcurrentHashMap with access-order eviction and TTL expiration |
+| **Java Stream API** | Flight Search (UC02), Analytics (UC13) | Multi-criteria filtering with groupingBy, minBy, summingInt, averagingDouble |
 
 ---
 
-## 🌿 Git Workflow & Branching Strategy
+## 📦 Module Breakdown (18 Use Cases)
 
-The repository models an industry-standard **Feature-Branch Workflow**. Each module was built in isolation and merged into `main` sequentially without merge conflicts.
-
-### Branch Mapping & Commit Ledger
-All commits follow the strict attribution convention: `[Anbu] Added: <Module Name>`
-
-| Feature Branch | Target Package Path | Commit Message |
-| :--- | :--- | :--- |
-| `feature/01-user-management` | `src/domain/user`, `src/service/user` | `[Anbu] Added: UC1 User Management Module` |
-| `feature/02-flight-search-discovery` | `src/domain/flight`, `src/service/flight` | `[Anbu] Added: UC2 Flight Search & Discovery Module` |
-| `feature/03-seat-selection` | `src/domain/seat`, `src/service/seat` | `[Anbu] Added: UC3 Seat Selection Module` |
-| `feature/04-booking-management` | `src/domain/booking`, `src/service/booking` | `[Anbu] Added: UC4 Booking Management Module` |
-| `feature/05-payment-processing` | `src/domain/payment`, `src/service/payment` | `[Anbu] Added: UC5 Payment Processing Module` |
-| `feature/06-booking-modification` | `src/service/modification` | `[Anbu] Added: UC6 Booking Modification Module` |
-| `feature/07-booking-cancellation` | `src/service/cancellation` | `[Anbu] Added: UC7 Booking Cancellation Module` |
-| `feature/08-flight-management` | `src/domain/flightmanagement`, `src/service/flightmanagement` | `[Anbu] Added: UC8 Flight Management Module` |
-| `feature/09-airport-management` | `src/domain/airport`, `src/service/airport` | `[Anbu] Added: UC9 Airport Management Module` |
-| `feature/10-priority-booking` | `src/domain/queue`, `src/service/queue` | `[Anbu] Added: UC10 Priority Queue Module` |
-| `feature/11-singleton-pattern` | `src/manager` | `[Anbu] Added: UC11 Singleton Managers Module` |
-| `feature/12-notification-system` | `src/domain/notification`, `src/service/notification` | `[Anbu] Added: UC12 Notification Module` |
-| `feature/13-reporting-analytics` | `src/service/report` | `[Anbu] Added: UC13 Reporting & Analytics Module` |
-| `feature/14-check-in` | `src/domain/checkin`, `src/service/checkin` | `[Anbu] Added: UC14 Online Check-In Module` |
-| `feature/15-search-optimization` | `src/domain/optimization`, `src/service/optimization` | `[Anbu] Added: UC15 Search Optimization Module` |
-| `feature/16-business-rules` | `src/domain/rules`, `src/service/rules` | `[Anbu] Added: UC16 Business Rules & Fare Calculation Module` |
-| `feature/17-exception-handling` | `src/exception` | `[Anbu] Added: UC17 Exception Handling Module` |
-| `feature/18-integrations` | `src/integration` | `[Anbu] Added: UC18 Third-Party Integration & REST APIs Module` |
+| # | Module | Key Features |
+|:---|:---|:---|
+| UC01 | User Management | SHA-256 auth, OTP, session tokens, RBAC (Passenger, Admin, AirlineStaff) |
+| UC02 | Flight Search & Discovery | Multi-filter search, stream aggregations by airline/price/time slot |
+| UC03 | Seat Selection | ASCII seat map, Emergency Exit eligibility validation, group auto-assign |
+| UC04 | Booking Management | State machine, PNR generation, 15-min seat hold, PDF e-ticket |
+| UC05 | Payment Processing | UPI/Card/EMI strategies, idempotency checks, promo codes, refund engine |
+| UC06 | Booking Modification | Fare difference calculation, anti-fraud name correction |
+| UC07 | Booking Cancellation | Time-based penalty tiers, partial group cancellation, refund recalculation |
+| UC08 | Flight Management | Dynamic surge pricing, live status updates (ON_TIME, DELAYED, CANCELLED) |
+| UC09 | Airport Management | Terminal/gate/facility tracking, capacity management |
+| UC10 | Priority Booking Queue | PriorityQueue with aging algorithm to prevent queue starvation |
+| UC11 | Singleton Managers | DB connection pool, system config, memory cache — all thread-safe |
+| UC12 | Notification System | Observer-based flight event pub/sub, multi-channel dispatch (Email/SMS/WhatsApp) |
+| UC13 | Reporting & Analytics | PDF/CSV exporters (Strategy Pattern), occupancy and revenue metrics |
+| UC14 | Online Check-In | Passenger check-in records, boarding pass generation, baggage declaration |
+| UC15 | Search Optimization | Graph route indexing, LRU Cache with TTL, optimized search facade |
+| UC16 | Business Rules & Fare Calc | Rule engine pipeline, FareBreakdown, travel class support |
+| UC17 | Exception Handling | Custom exception hierarchy, global handler, structured ErrorResponse |
+| UC18 | Third-Party Integration | Mock REST client, payment/SMS/ATC adapters, exponential backoff retry |
 
 ---
 
-## 📂 Project Directory Structure
+## 🗂️ Project Structure
 
-```text
-airline-reservation-system/
-├── src/
-│   ├── domain/
-│   │   ├── airport/          # Airport, Terminal, FacilityType, AirportContact
-│   │   ├── booking/          # BookingContext, BookingState, PassengerInfo
-│   │   ├── checkin/          # BoardingPass, BaggageDeclaration, PassengerCheckInRecord
-│   │   ├── flight/           # Flight, Fare, BaggagePolicy, SearchCriteria, RoundTripOption
-│   │   ├── flightmanagement/ # ManagedFlight, ClassConfiguration, ScheduleType
-│   │   ├── notification/     # NotificationSender, Email/Sms/WhatsApp strategies
-│   │   ├── optimization/     # OptimizedFlight, RoutePath, SearchQueryKey, CachedSearchResult
-│   │   ├── payment/          # PaymentMethod, UpiPayment, CardPayment, EmiPayment, PromoCode
-│   │   ├── queue/            # PriorityBookingRequest, BookingPriorityLevel, QueueReport
-│   │   ├── rules/            # FareCalculationContext, PassengerTravelDetails, FareBreakdown
-│   │   ├── seat/             # Seat, SeatMap, SeatType, SeatStatus, SeatCategory
-│   │   └── user/             # User, Passenger, Admin, AirlineStaff, TravelPreferences
-│   │
-│   ├── exception/            # AirlineException, GlobalExceptionHandler, ErrorResponse DTOs
-│   │
-│   ├── integration/
-│   │   ├── adapter/          # ExternalPaymentGatewayAdapter, SmsAdapter, AtcWeatherAdapter
-│   │   ├── client/           # MockRestHttpClient
-│   │   └── dto/              # BankPaymentRestRequest/Response, WeatherAtcRestResponse
-│   │
-│   ├── manager/              # DatabaseConnectionManager, SystemConfigurationManager, SystemCacheManager
-│   │
-│   ├── menu/                 # CLI Menus (PassengerMenu, AdminMenu, StaffMenu)
-│   │
-│   ├── service/
-│   │   ├── airport/          # AirportManagementService
-│   │   ├── booking/          # BookingService
-│   │   ├── cancellation/     # CancellationService, CancellationPolicy
-│   │   ├── checkin/          # WebCheckInService, BoardingPassGenerator
-│   │   ├── flight/           # FlightSearchService
-│   │   ├── flightmanagement/ # FlightManagementService, DynamicPricingEngine
-│   │   ├── modification/     # FlightChangeService, PassengerModificationService, SeatChangeService
-│   │   ├── notification/     # NotificationDispatcher, FlightEventPublisher, PassengerAlertObserver
-│   │   ├── optimization/     # OptimizedFlightSearchFacade, RouteIndexingService, FlightCacheEngine
-│   │   ├── payment/          # PaymentProcessorService, RefundService
-│   │   ├── queue/            # ExpressQueueManagerService
-│   │   ├── report/           # AnalyticsEngineService, CsvReportExporter, PdfReportExporter
-│   │   ├── rules/            # FareCalculationEngine, AdvanceDiscountRule, SurgeRule, GstRule
-│   │   ├── seat/             # SeatSelectionService
-│   │   └── user/             # UserService, UserSession, SecurityUtil
-│   │
-│   ├── util/                 # ScannerHelper
-│   │
-│   ├── AirlineReservationApp.java       # Main Interactive CLI Entry Point
-│   ├── UserManagementDemo.java          # UC01 Verification Demo
-│   ├── FlightSearchDemo.java            # UC02 Verification Demo
-│   ├── SeatSelectionDemo.java           # UC03 Verification Demo
-│   ├── BookingManagementDemo.java       # UC04 Verification Demo
-│   ├── PaymentProcessingDemo.java       # UC05 Verification Demo
-│   ├── BookingModificationDemo.java     # UC06 Verification Demo
-│   ├── BookingCancellationDemo.java     # UC07 Verification Demo
-│   ├── FlightManagementDemo.java        # UC08 Verification Demo
-│   ├── AirportManagementDemo.java       # UC09 Verification Demo
-│   ├── PriorityBookingDemo.java         # UC10 Verification Demo
-│   ├── SingletonManagersDemo.java       # UC11 Verification Demo
-│   ├── NotificationSystemDemo.java      # UC12 Verification Demo
-│   ├── ReportingAnalyticsDemo.java      # UC13 Verification Demo
-│   ├── OnlineCheckInDemo.java           # UC14 Verification Demo
-│   ├── SearchOptimizationDemo.java      # UC15 Verification Demo
-│   ├── BusinessRulesDemo.java           # UC16 Verification Demo
-│   ├── ExceptionHandlingDemo.java       # UC17 Verification Demo
-│   └── ThirdPartyIntegrationDemo.java   # UC18 Verification Demo
-│
-└── README.md
+```
+AirlineTicketBookingApp/
+└── AirlineTicketBookingApp/
+    └── src/
+        ├── *Demo.java              # Entry points per use case
+        ├── domain/                 # Core domain models
+        │   ├── airport/
+        │   ├── booking/
+        │   ├── checkin/
+        │   ├── flight/
+        │   ├── flightmanagement/
+        │   ├── notification/
+        │   ├── optimization/
+        │   ├── payment/
+        │   ├── queue/
+        │   ├── rules/
+        │   ├── seat/
+        │   └── user/
+        ├── exception/              # Custom exception hierarchy
+        ├── integration/            # External adapters, REST client, DTOs
+        ├── manager/                # Singleton system managers
+        └── service/                # Business logic services
+            ├── airport/
+            ├── booking/
+            ├── cancellation/
+            ├── checkin/
+            ├── flight/
+            ├── flightmanagement/
+            ├── modification/
+            ├── notification/
+            ├── optimization/
+            ├── payment/
+            ├── queue/
+            ├── report/
+            └── rules/
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- **Java 17 or higher** — No external libraries or build tools required
+
+### Compile All Sources
+
+```bash
+# Windows (PowerShell)
+Get-ChildItem -Recurse -Filter "*.java" AirlineTicketBookingApp/src | ForEach-Object { $_.FullName } | Out-File sources.txt
+javac -d out @sources.txt
+
+# Linux / Mac
+find AirlineTicketBookingApp/src -name "*.java" > sources.txt
+javac -d out @sources.txt
+```
+
+### Run a Demo
+
+```bash
+# Example: Run the Booking Management demo
+java -cp out BookingManagementDemo
+
+# Example: Run Flight Search demo
+java -cp out FlightSearchDemo
+
+# Example: Run User Management demo
+java -cp out UserManagementDemo
+```
+
+---
+
+## 🌿 Branch Strategy
+
+This repository follows a **Feature Branch Git Workflow**:
+
+| Branch | Purpose |
+|:---|:---|
+| `main` | Stable, production-ready release |
+| `develop` | Integration branch — all features merged here |
+| `feature/UC1-user-management` | UC01 feature development |
+| `feature/UC2-flight-search-discovery` | UC02 feature development |
+| `feature/UC3-seat-selection` | UC03 feature development |
+| `feature/UCN-*` | Feature branches for UC04–UC18 |
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit your changes following Conventional Commits: `feat(scope): description`
+4. Push and open a Pull Request targeting `develop`
+
+---
+
+## 📄 License
+
+MIT License — see LICENSE file for details.
